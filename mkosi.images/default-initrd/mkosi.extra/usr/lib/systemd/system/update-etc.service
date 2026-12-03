@@ -3,13 +3,13 @@ Description=Copy /etc from factory to /sysroot
 DefaultDependencies=no
 Conflicts=shutdown.target
 Before=shutdown.target
-Before=systemd-confext-sysroot.service
+Before=systemd-confext-sysroot.service initrd-root-fs.target
 After=sysroot.mount sysroot-usr.mount
 ConditionPathExists=/etc/initrd-release
-ConditionNeedsUpdate=/sysroot/etc
 
 [Service]
 Type=oneshot
+ExecCondition=|test ! -e /sysroot/etc/.updated || test /sysroot/usr -nt /sysroot/etc/.updated
 ExecStart=cp -rp --update=none /sysroot/usr/share/factory/etc /sysroot/
 RemainAfterExit=yes
 
