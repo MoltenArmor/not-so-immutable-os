@@ -21,3 +21,7 @@ disable systemd-sysupdate*
 enable update-package-metadata.service
 
 disable systemd-imdsd.socket
+
+# Use kmscon
+enable kmsconvt@.service
+disable getty@.service
