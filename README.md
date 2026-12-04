@@ -13,6 +13,10 @@ Unlike original [ParticleOS](https://github.com/systemd/particleos), which relie
 
 On **first boot** (when `/sysroot/var/lib/extensions.mutable/etc/machine-id` does not exist yet), `systemd-confext-sysroot-firstboot.service` mounts `/sysroot/etc` writable (`--mutable=yes`) in the initrd and leaves a `/run/confext-firstboot` latch so `systemd-firstboot` can write directly into the mutable layer. Once `first-boot-complete.target` and `systemd-machine-id-commit.service` finish, `systemd-confext-firstboot-lock.service` removes the latch and locks `/etc` back to read-only `import` mode.
 
+## Extension accounts (`20-userdb.py`)
+
+Because extension images cannot ship their own `/etc/passwd` or `/etc/group` (mkosi drops overlay files that collide with `BaseTrees`, and `/etc` is read-only at runtime), `extension-shared/mkosi.postinst.d/20-userdb.py` automatically runs during every `ext-*` image build: it invokes `systemd-sysusers`, diffs the image's `/etc/{passwd,group}` against `BaseTrees`, assigns deterministic UIDs/GIDs (`300..899`), and converts all newly added users, groups, and memberships into `systemd-userdbd` `.user` / `.group` / `.membership` definitions under `/usr/lib/userdb/` (hand-maintained drop-ins always take precedence).
+
 Profiles:
 - `ext-only`: Enable some special config to build sysext images only.
 
