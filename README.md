@@ -5,7 +5,7 @@ This system is based on Debian, using as many systemd components as we can. Basi
 
 ## How `/etc` works
 
-Unlike typical immutable-`/usr` setups that populate a writable `/etc` on the root partition by copying from `/usr/share/factory/etc` (which causes configuration drift across A/B updates and splits local state), `/etc` here is **read-only and assembled in the initrd before `switch-root`** as three clean layers:
+Unlike original [ParticleOS](https://github.com/systemd/particleos), which relies on `systemd-tmpfiles` to populate a writable `/etc` by manually maintaining a long allowlist of `L` symlinks pointing into `/usr/share/factory/etc`, `/etc` here is **read-only and assembled as a whole in the initrd before `switch-root`** out of three clean layers:
 
 1. **Factory base (read-only)**: `sysroot-etc.mount` bind-mounts `/sysroot/usr/share/factory/etc` directly onto `/sysroot/etc` (`Options=bind,ro,private,shared` — breaking away from `/sysroot/usr`'s peer group to prevent `systemd-sysext-sysroot` from detaching the confext, while creating an independent shared peer group so `systemd-confext`'s mount-namespace helper can propagate the overlay back to PID 1). Factory defaults therefore switch atomically with every A/B `/usr` update, with zero copying and no stale files.
 2. **Extensions (read-only)**: `systemd-confext-sysroot.service` merges `/var/lib/confexts/*.raw` on top in the initrd, so real-root PID 1 already sees the complete `/etc` (including enabled units and drop-ins) when calculating the initial boot transaction.
