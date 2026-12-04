@@ -3,6 +3,16 @@ A system built with mkosi for my own usage.
 
 This system is based on Debian, using as many systemd components as we can. Basically it is based on the idea of [immutable `/usr`](https://0pointer.net/blog/fitting-everything-together.html), but it does not enable secure boot and verity by default.
 
+## How `/etc` works
+
+Unlike typical immutable-`/usr` setups that populate a writable `/etc` on the root partition by copying from `/usr/share/factory/etc` (which causes configuration drift across A/B updates and splits local state), `/etc` here is **read-only and assembled in the initrd before `switch-root`** as three clean layers:
+
+1. **Factory base (read-only)**: `sysroot-etc.mount` bind-mounts `/sysroot/usr/share/factory/etc` directly onto `/sysroot/etc` (`Options=bind,ro,private,shared` — breaking away from `/sysroot/usr`'s peer group to prevent `systemd-sysext-sysroot` from detaching the confext, while creating an independent shared peer group so `systemd-confext`'s mount-namespace helper can propagate the overlay back to PID 1). Factory defaults therefore switch atomically with every A/B `/usr` update, with zero copying and no stale files.
+2. **Extensions (read-only)**: `systemd-confext-sysroot.service` merges `/var/lib/confexts/*.raw` on top in the initrd, so real-root PID 1 already sees the complete `/etc` (including enabled units and drop-ins) when calculating the initial boot transaction.
+3. **Host state (single source of truth)**: all machine-specific files (including `machine-id`, first-boot config, and changes made via `mutablectl unlock`) live exclusively under `/var/lib/extensions.mutable/etc/`, which is imported read-only (`--mutable=import`) on normal boots.
+
+On **first boot** (when `/sysroot/var/lib/extensions.mutable/etc/machine-id` does not exist yet), `systemd-confext-sysroot-firstboot.service` mounts `/sysroot/etc` writable (`--mutable=yes`) in the initrd and leaves a `/run/confext-firstboot` latch so `systemd-firstboot` can write directly into the mutable layer. Once `first-boot-complete.target` and `systemd-machine-id-commit.service` finish, `systemd-confext-firstboot-lock.service` removes the latch and locks `/etc` back to read-only `import` mode.
+
 Profiles:
 - `ext-only`: Enable some special config to build sysext images only.
 
@@ -15,10 +25,16 @@ Sysext apps:
 - `ext-zsh`: Zsh.
 - `ext-chromium`: Chromium browser.
 - `ext-incus`: Incus system container and VM manager, plus qemu.
+- `ext-libvirt`: Libvirt virtualization stack.
 - `ext-podman`: Podman container tool and `podman-docker` symlink.
 - `ext-vmware`: VMWare tools.
+- `ext-qemu-agent`: QEMU guest agent.
+- `ext-sshd`: OpenSSH server.
 - `ext-breeze`: KDE Breeze dependencies.
 - `ext-kate`: Kate editor.
+- `ext-helix`: Helix editor (with `xsel`).
+- `ext-java`: Headless JDK.
+- `ext-qq`: LinuxQQ.
 - `ext-ncat`: Netcat.
 - `ext-virt-viewer`: Virt viewer tool.
 - `ext-apt-file`: apt-file command-line tool.
