@@ -7,3 +7,8 @@ set -ue
 # Anyway, this fixes it.
 ln -sf regulatory.db-debian /usr/lib/firmware/regulatory.db
 ln -sf regulatory.db.p7s-debian /usr/lib/firmware/regulatory.db.p7s
+
+# Redirect GNOME compiled schema singleton to /run so multiple sysext layers
+# never shadow each other's gschemas.compiled.
+mkdir -p /usr/share/glib-2.0/schemas
+ln -sf /run/glib-2.0/schemas/gschemas.compiled /usr/share/glib-2.0/schemas/gschemas.compiled

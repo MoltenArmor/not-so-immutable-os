@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+# Packages installing .gschema.xml trigger glib-compile-schemas during build,
+# replacing base's symlink with a regular file in the extension overlay.
+# Restore the symlink so all layers agree on /run/glib-2.0/schemas/gschemas.compiled.
+if [ -e /usr/share/glib-2.0/schemas/gschemas.compiled ] && [ ! -L /usr/share/glib-2.0/schemas/gschemas.compiled ]; then
+    ln -sf /run/glib-2.0/schemas/gschemas.compiled /usr/share/glib-2.0/schemas/gschemas.compiled
+fi
