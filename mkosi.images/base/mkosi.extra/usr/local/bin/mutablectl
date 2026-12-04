@@ -18,7 +18,7 @@ state is always queried directly from tmpify and systemd.
 Usage:
     mutablectl enter                     Enter the temporary RW mode
     mutablectl exit [--force]            Leave the temporary RW mode
-    mutablectl unlock [--ephemeral] [-d] <command> [args...]
+    mutablectl unlock [--ephemeral] <command> [args...]
     mutablectl status [--json]           Show the state of every layer
 """
 
@@ -218,14 +218,7 @@ def main() -> None:
         help="Clean up any detected tmpified layers even without a state file.",
     )
     p_unlock = sub.add_parser("unlock", help="Run a command with a writable /etc.")
-    unlock_mode = p_unlock.add_mutually_exclusive_group()
-    _ = unlock_mode.add_argument(
-        "-d",
-        "--directly",
-        action="store_true",
-        help="Unmerge confexts so that /etc itself is writable.",
-    )
-    _ = unlock_mode.add_argument(
+    _ = p_unlock.add_argument(
         "--ephemeral",
         action="store_true",
         help="Throw changes away when the command finishes.",
@@ -447,9 +440,7 @@ def main() -> None:
             try:
                 _ = subprocess.run(
                     (
-                        ["systemd-confext", "unmerge"]
-                        if cast(bool, args.directly)
-                        else [
+                        [
                             "systemd-confext",
                             "refresh",
                             "--mutable=ephemeral-import",

@@ -77,14 +77,12 @@ mutablectl exit
 
 Execute command with `/etc` writable:
 ```
-mutablectl unlock [-d|--directly] [--ephemeral] <command>
+mutablectl unlock [--ephemeral] <command>
 ```
 
-`unlock` has three modes.  By default the changes are merged into a mutable
+`unlock` has two modes.  By default the changes are merged into a mutable
 confext, they are **not** thrown away when the command is done.  With
-`--ephemeral` they land in a temporary directory and are discarded, and with
-`--directly` the confexts are unmerged, so that the changes are written to the
-real `/etc` and stay there.
+`--ephemeral` they land in a temporary directory and are discarded.
 
 Show the state of every layer:
 ```
