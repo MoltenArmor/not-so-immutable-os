@@ -11,7 +11,7 @@ Before=systemd-sysext-sysroot.service systemd-confext-sysroot.service systemd-co
 What=/sysroot/usr/share/factory/etc
 Where=/sysroot/etc
 Type=none
-Options=bind,ro,private
+Options=bind,ro,private,shared
 
 [Install]
 WantedBy=initrd-root-fs.target
