@@ -8,7 +8,7 @@ ConditionKernelCommandLine=!systemd.confext=0
 Conflicts=shutdown.target
 Wants=modprobe@loop.service modprobe@dm_mod.service
 After=modprobe@loop.service modprobe@dm_mod.service sysroot.mount sysroot-usr.mount systemd-volatile-root.service sysroot-etc.mount
-Before=initrd-root-fs.target shutdown.target
+Before=systemd-sysext-sysroot.service initrd-root-fs.target shutdown.target
 
 [Service]
 Type=oneshot
