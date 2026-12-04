@@ -1,0 +1,16 @@
+[Unit]
+Description=Lock /etc confext to import mode after first boot
+DefaultDependencies=no
+ConditionPathExists=/run/confext-firstboot
+After=first-boot-complete.target systemd-machine-id-commit.service
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=rm -f /run/confext-firstboot
+ExecStart=systemd-confext refresh --noexec=no
+
+[Install]
+WantedBy=multi-user.target

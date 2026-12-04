@@ -1,0 +1,20 @@
+[Unit]
+Description=Merge System Configuration Images into /sysroot/etc/ (First Boot)
+DefaultDependencies=no
+ConditionCapability=CAP_SYS_ADMIN
+ConditionPathExists=/etc/initrd-release
+ConditionPathExists=!/sysroot/var/lib/extensions.mutable/etc/machine-id
+ConditionKernelCommandLine=!systemd.confext=0
+Conflicts=shutdown.target
+Wants=modprobe@loop.service modprobe@dm_mod.service
+After=modprobe@loop.service modprobe@dm_mod.service sysroot.mount sysroot-usr.mount systemd-volatile-root.service sysroot-etc.mount
+Before=initrd-root-fs.target shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=systemd-confext --root=/sysroot refresh --noexec=no --mutable=yes
+ExecStartPost=touch /run/confext-firstboot
+
+[Install]
+WantedBy=initrd.target

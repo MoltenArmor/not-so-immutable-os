@@ -19,6 +19,7 @@ disable wpa_supplicant*
 disable systemd-sysupdate*
 
 enable update-package-metadata.service
+enable systemd-confext-firstboot-lock.service
 
 disable systemd-imdsd.socket
 

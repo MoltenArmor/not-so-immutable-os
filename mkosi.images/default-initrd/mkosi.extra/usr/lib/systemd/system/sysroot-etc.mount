@@ -1,0 +1,17 @@
+[Unit]
+Description=Bind mount factory /etc onto /sysroot/etc
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+ConditionPathExists=/sysroot/usr/share/factory/etc
+Conflicts=shutdown.target
+After=sysroot.mount sysroot-usr.mount systemd-volatile-root.service
+Before=systemd-sysext-sysroot.service systemd-confext-sysroot.service systemd-confext-sysroot-firstboot.service initrd-root-fs.target shutdown.target
+
+[Mount]
+What=/sysroot/usr/share/factory/etc
+Where=/sysroot/etc
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=initrd-root-fs.target

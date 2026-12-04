@@ -1,1 +1,2 @@
-enable update-etc.service
+enable sysroot-etc.mount
+enable systemd-confext-sysroot-firstboot.service
