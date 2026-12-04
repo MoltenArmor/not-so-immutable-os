@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Capture the entirety of /etc in /usr/share/factory/etc so sysroot-etc.mount
+# can bind-mount it read-only onto /etc in the initrd.
+mkdir -p /usr/share/factory/etc
+cp --archive --no-target-directory --update=none /etc /usr/share/factory/etc

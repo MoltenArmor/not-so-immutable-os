@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+# Capture apt/dpkg metadata in /usr/share/factory/var/lib for
+# update-package-metadata.service.
+mkdir -p /usr/share/factory/var/lib/apt /usr/share/factory/var/lib/dpkg
+cp --archive --no-target-directory --update=none /var/lib/apt/extended_states /usr/share/factory/var/lib/apt/extended_states
+cp --archive --no-target-directory --update=none /var/lib/dpkg /usr/share/factory/var/lib/dpkg

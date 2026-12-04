@@ -2,7 +2,7 @@
 set -ue
 
 for hook in /etc/kernel/postrm.d/*; do
-    if [ "$(basename "${hook}")" = '00disabled' ]; then
+    if [ "$(basename "${hook}")" = '00disable' ]; then
         continue
     else
         cat << 'EOT' > "${hook}"

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+if [ -e /usr/bin/xterm ]; then
+    apt purge --autoremove -y xterm
+fi

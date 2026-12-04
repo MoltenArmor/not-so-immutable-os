@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 
+# Intermediate dependency trees (.dep-*) clear ImageId= so they don't emit
+# stray extension-release.* files into downstream extensions.
+if [ -z "${IMAGE_ID:-}" ]; then
+    exit 0
+fi
+
 EXT_IMAGE_ID="${IMAGE_ID}"
 
 if [ -f /usr/lib/os-release ]; then

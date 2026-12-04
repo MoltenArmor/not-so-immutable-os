@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+# Packages installing /usr/share/mime/packages/*.xml trigger
+# update-mime-database during build, replacing base's symlinks with regular
+# files in the extension overlay. Restore the symlinks so all layers agree on
+# /run/mime/*.
+for f in \
+    mime.cache \
+    globs \
+    globs2 \
+    magic \
+    XMLnamespaces \
+    subclasses \
+    aliases \
+    types \
+    generic-icons \
+    icons \
+    treemagic \
+    version
+do
+    if [ -e "/usr/share/mime/${f}" ] && [ ! -L "/usr/share/mime/${f}" ]; then
+        ln -sf "/run/mime/${f}" "/usr/share/mime/${f}"
+    fi
+done

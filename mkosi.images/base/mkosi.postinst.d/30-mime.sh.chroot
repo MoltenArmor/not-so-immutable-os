@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+# Redirect shared-mime-info compiled singleton caches to /run/mime so multiple
+# sysext layers merging /usr/share/mime/packages/*.xml never shadow each
+# other's MIME database.
+mkdir -p /usr/share/mime/packages
+for f in \
+    mime.cache \
+    globs \
+    globs2 \
+    magic \
+    XMLnamespaces \
+    subclasses \
+    aliases \
+    types \
+    generic-icons \
+    icons \
+    treemagic \
+    version
+do
+    ln -sf "/run/mime/${f}" "/usr/share/mime/${f}"
+done
