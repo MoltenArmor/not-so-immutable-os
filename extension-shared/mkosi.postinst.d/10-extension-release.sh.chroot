@@ -8,48 +8,41 @@ if [ -z "${IMAGE_ID:-}" ]; then
 fi
 
 EXT_IMAGE_ID="${IMAGE_ID}"
+EXT_IMAGE_VERSION="${IMAGE_VERSION:-}"
 
 if [ -f /usr/lib/os-release ]; then
     # shellcheck disable=SC1091
     . /usr/lib/os-release
-else
-    ID="_any"
 fi
+ID="${ID:-_any}"
 
-is_empty() {
-    for d in "$@"; do
-        if [ -d "${d}" ] && [ -n "$(ls -A "${d}" 2> /dev/null)" ]; then
-            return 1
-        fi
-    done
-    return 0
+write_extension_release() {
+    prefix="$1"
+    target="$2"
+    scope="$3"
+    level="$4"
+
+    mkdir -p "$(dirname "${target}")"
+
+    tr -s '\n' > "${target}" << EOF
+ID=${ID}
+${level:+${prefix}_LEVEL=${level}}
+${VERSION_ID:+VERSION_ID=${VERSION_ID}}
+${prefix}_ID=${EXT_IMAGE_ID}
+${EXT_IMAGE_VERSION:+${prefix}_VERSION_ID=${EXT_IMAGE_VERSION}}
+${prefix}_SCOPE=${scope}
+ARCHITECTURE=${ARCHITECTURE}
+EOF
 }
 
-SYSEXT_RELOAD=
-! is_empty /usr/lib/systemd/system /usr/lib/systemd/user \
-    && SYSEXT_RELOAD="EXTENSION_RELOAD_MANAGER=1"
+write_extension_release \
+    SYSEXT \
+    "/usr/lib/extension-release.d/extension-release.${EXT_IMAGE_ID}" \
+    "${SYSEXT_SCOPE:-initrd system portable}" \
+    "${SYSEXT_LEVEL:-}"
 
-CONFEXT_RELOAD=
-! is_empty /etc/systemd/system /etc/systemd/user \
-    && CONFEXT_RELOAD="EXTENSION_RELOAD_MANAGER=1"
-
-mkdir -p /usr/lib/extension-release.d
-
-cat > "/usr/lib/extension-release.d/extension-release.${EXT_IMAGE_ID}" << EOF
-ID=${ID}
-SYSEXT_ID=${IMAGE_ID}
-SYSEXT_SCOPE=${SYSEXT_SCOPE:-initrd system portable}
-${SYSEXT_RELOAD:+"${SYSEXT_RELOAD}"
-}ARCHITECTURE=${ARCHITECTURE}
-EOF
-
-mkdir -p /etc/extension-release.d
-
-cat > "/etc/extension-release.d/extension-release.${EXT_IMAGE_ID}" << EOF
-ID=${ID}
-${VERSION_ID:+VERSION_ID="${VERSION_ID}"
-}CONFEXT_ID=${IMAGE_ID}
-CONFEXT_SCOPE=${CONFEXT_SCOPE:-initrd system portable}
-${CONFEXT_RELOAD:+"${CONFEXT_RELOAD}"
-}ARCHITECTURE=${ARCHITECTURE}
-EOF
+write_extension_release \
+    CONFEXT \
+    "/etc/extension-release.d/extension-release.${EXT_IMAGE_ID}" \
+    "${CONFEXT_SCOPE:-initrd system portable}" \
+    "${CONFEXT_LEVEL:-}"
