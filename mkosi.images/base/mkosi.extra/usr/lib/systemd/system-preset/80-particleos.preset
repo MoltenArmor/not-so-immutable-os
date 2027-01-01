@@ -26,3 +26,6 @@ disable systemd-imdsd.socket
 # Use kmscon
 enable kmsconvt@.service
 disable getty@.service
+
+# Y2038-safe login accounting (wtmpdb)
+enable wtmpdb-update-boot.service
