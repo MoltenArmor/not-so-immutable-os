@@ -20,6 +20,7 @@ disable systemd-sysupdate*
 
 enable update-package-metadata.service
 enable systemd-confext-firstboot-lock.service
+enable container-factory-etc.service
 
 disable systemd-imdsd.socket
 

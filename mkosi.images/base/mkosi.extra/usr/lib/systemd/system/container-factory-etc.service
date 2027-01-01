@@ -1,0 +1,18 @@
+[Unit]
+Description=Populate /etc from factory defaults in containers
+DefaultDependencies=no
+ConditionVirtualization=container
+ConditionFirstBoot=yes
+ConditionPathIsReadWrite=/etc
+ConditionPathExists=/usr/share/factory/etc
+Conflicts=shutdown.target
+After=systemd-remount-fs.service
+Before=systemd-sysusers.service sysinit.target shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=cp -rp --update=none /usr/share/factory/etc /
+
+[Install]
+WantedBy=sysinit.target
